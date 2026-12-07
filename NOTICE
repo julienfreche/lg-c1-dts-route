@@ -1,0 +1,25 @@
+dts_route -- DTS-HD / DTS:X / DTS from HDMI to eARC on the LG OLED C1 (webOS 6, kernel 4.4.84)
+
+Everything in this repository is licensed GPL-2.0-only (full text in LICENSE), except tv/patches_only.py,
+which imports lg-hdmi-dts.py (GPL-3.0) at run time and is GPL-3.0-or-later. It is a Linux kernel module and
+its tools.
+
+The BRK hook / resume-slot / shape-check machinery follows Mokto/earc_route
+(https://github.com/Mokto/earc_route, commit b79610b, GPL-2.0-only); kmod/shape.h is its earc_scan verbatim.
+earc_route is itself the webOS 6 target of dts_restore_plus's webos25/kmod
+(https://github.com/josippapez/dts_restore_plus, GPL-2.0-only) and derives from Glasshouse's native-route.c
+(https://github.com/rorygallagher2024/glasshouse, GPL-2.0-only). See earc_route's NOTICE for its own credits.
+
+The worker's DSP commands (HDMI_IN unblock, INCTRL start) reproduce, in C, the commands that Mokto/lg-hdmi-dts's
+watcher sends (https://github.com/Mokto/lg-hdmi-dts). dts_route relies on lg-hdmi-dts's binary patches (arccontroller / EDID,
+libextinput, ahdmi); tv/patches_only.py loads the installed lg-hdmi-dts.py and runs them without its watcher.
+Nothing of lg-hdmi-dts is copied here. Writing mo (mixing) 0 at sndout_earc_output_type was found independently;
+dts_restore_plus clears the same field at the same site for its app route.
+
+The module contains no LG code. It finds LG's kernel functions by name, checks their machine code against
+measured shapes and words, and patches a BRK instruction at five sites at run time. Kernel images, kallsyms
+captures and stock modules from LG TVs are LG's files: they stay outside this repository and are only read by
+the offline checks in kmod/build.sh.
+
+Not affiliated with, endorsed by or supported by LG Electronics or DTS, Inc. Provided "AS IS", without
+warranty of any kind. It runs in the TV's kernel.
