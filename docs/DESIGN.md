@@ -150,8 +150,15 @@ test receiver). A1 cannot tell it from real AC-3.
 
 ## 7. Status and open points
 
-- TV-tested: Dolby untouched with the module on; plain DTS with the compressed label (2026-12-05, 12-07); DTS-HD MA and
-  DTS:X lossless (12-07). The one-mode defaults (section 6) are host-tested only.
+- **TV run, 2026-12-08** (OLED55C1PUB, 03.53.45, the per-stream defaults of section 6, `enabled=1` by hand):
+  - DTS-HD MA 5.1 and DTS:X 7.1 (two films, starts from the menu, cold starts mid-film, seeks) were reported as
+    `A1 port 3 type 202 Fs 192000 -> 1016` and passed as HBR; the receiver decoded them losslessly. Counters at the end:
+    `hd_starts 27`, `b1_rewrites 17` (libumi's `mo 1` write absorbed each time), W running after 2 rounds in every
+    logged start, `w_aborts 0`, `w_errors 0`, `stale_drops 0`, `b1_stale 0`.
+  - Plain DTS: `DTS core start … es_label 1`, `B1 ct 1 -> 2`, `c1_rewrites 1`; the receiver got channel status CS 06
+    (compressed) and decoded DTS.
+  - TrueHD Atmos, DD+, AC-3, PCM from a TV app and from the source's menu: untouched, sound.
+  - `undo` + reboot gave back the previous setup.
 - Tested on one TV, one firmware and one receiver. Other receivers, and other C1 firmware (the load refuses), are open.
-- Open: section 5.6; two DTS titles back to back; DTS-HD HRA (203, `hra=1`, untested); 44.1 kHz DTS.
-- Not done: loading at boot. That belongs in lg-hdmi-dts's boot hook, in place of its watcher.
+- Open: section 5.6 (plain DTS straight after TrueHD); DTS-HD HRA (203, `hra=1`, untested); 44.1 kHz DTS.
+- Not done here: loading at boot. That belongs in lg-hdmi-dts's boot hook, in place of its watcher.
